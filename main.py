@@ -65,7 +65,7 @@ _SEPARATORS = bytes.maketrans(b" \n", b",,")
 def bipartite_cover(n, adj, degs):
     """Minimum vertex cover size if the graph is bipartite, else None."""
     # A triangle at the busiest vertex settles non-bipartiteness at once.
-    v = max(range(n), key=lambda x: degs[x])
+    v = degs.index(max(degs))
     av = adj[v]
     q = av
     while q:
@@ -170,6 +170,9 @@ def alpha_branch(adj, cand_mask, best):
     colour cannot beat the incumbent prunes the whole remaining tail.
     """
 
+    adj_local = adj
+    bit_local = BIT
+
     def expand(cand, cur):
         order = []
         colors = []
@@ -184,14 +187,14 @@ def alpha_branch(adj, cand_mask, best):
                 order.append(v)
                 colors.append(color)
                 rem ^= b
-                avail &= adj[v]
+                avail &= adj_local[v]
         pool = cand
         for i in range(len(order) - 1, -1, -1):
             if cur + colors[i] <= best[0]:
                 return
             v = order[i]
-            bit = BIT[v]
-            new_cand = pool & ~adj[v] ^ bit
+            bit = bit_local[v]
+            new_cand = pool & ~adj_local[v] ^ bit
             if new_cand:
                 expand(new_cand, cur + 1)
             elif cur + 1 > best[0]:
